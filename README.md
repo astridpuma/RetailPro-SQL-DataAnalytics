@@ -1,8 +1,9 @@
-# Ventas_Tech_DB — Modelo relacional normalizado (3NF) en SQL Server
+# PE-3
+## Ventas_Tech_DB — Modelo relacional normalizado (3NF) en SQL Server
 
 Pre-entrega 3 del curso de Data Analytics (Coderhouse). Creación del modelo de datos de **TechStore** (caso ficticio), una cadena de tiendas de tecnología: estructura, relaciones, carga inicial y validación. El script es autónomo: crea la base `Ventas_Tech_DB` si no existe, así que puede ejecutarse desde cero en cualquier instancia de SQL Server.
 
-## 🗺️ Modelo de datos
+### 🗺️ Modelo de datos
 
     categorias (1) ──── (N) productos (1) ──── (N) ventas (N) ──── (1) clientes
 
@@ -15,7 +16,7 @@ Pre-entrega 3 del curso de Data Analytics (Coderhouse). Creación del modelo de 
 
 **¿Por qué una tabla `categorias` aparte?** Para no repetir el nombre de la categoría como texto en cada producto. Así cada dato vive en un solo lugar y el modelo cumple la **tercera forma normal (3NF)**.
 
-## ⚙️ Estructura del script `ventas_tech_db.sql`
+### ⚙️ Estructura del script `ventas_tech_db.sql`
 
 | Sección | Qué hace | Sublenguaje |
 |---|---|---|
@@ -27,7 +28,7 @@ Pre-entrega 3 del curso de Data Analytics (Coderhouse). Creación del modelo de 
 
 El script es **repetible**: se puede ejecutar las veces que se quiera sin errores.
 
-## 🧠 Decisiones de diseño
+### 🧠 Decisiones de diseño
 - **`DECIMAL(10,2)` para `precio` y `precio_unitario`:** el dinero necesita precisión exacta. FLOAT guarda aproximaciones que generan diferencias de centavos al sumar miles de ventas.
 - **`INT` para `stock` y `cantidad`:** son variables discretas; los productos se venden en unidades enteras.
 - **`UNIQUE` en `email`:** evita clientes duplicados con el mismo correo.
@@ -36,7 +37,7 @@ El script es **repetible**: se puede ejecutar las veces que se quiera sin errore
 - **`precio_unitario` también en `ventas`:** guarda el precio *al momento de la venta*, aunque el precio del producto cambie después.
 - **Columnas explícitas en cada `INSERT`:** si mañana se agrega una columna a la tabla, el script sigue funcionando.
 
-## ✅ Validación
+### ✅ Validación
 
 | Tabla | Filas esperadas | Filas obtenidas |
 |---|---|---|
@@ -45,8 +46,8 @@ El script es **repetible**: se puede ejecutar las veces que se quiera sin errore
 | productos | 6 | 6 |
 | ventas | 10 | 10 |
 
-## ▶️ Cómo ejecutarlo
+### ▶️ Cómo ejecutarlo
 Abrir `ventas_tech_db.sql` en SSMS (SQL Server Express) y ejecutarlo completo.
 
-## 🛠️ Herramientas
+### 🛠️ Herramientas
 SQL Server Express · SSMS · T-SQL (DDL y DML) · Modelado relacional (3NF)
