@@ -4,9 +4,10 @@ Repositorio con las pre-entregas del curso de Data Analytics (Coderhouse, comisi
 
 | Pre-entrega | Tema | Archivo |
 |---|---|---|
+| PE1 | Brief del proyecto y preguntas de negocio | `Pre-entrega-1.pdf` |
+| PE2 | Modelo de datos RetailPro | `Pre_entrega_2_Modelo_de_datos_RetailPro.pdf` |
 | PE3 | Esquema normalizado y datos iniciales | `ventas_tech_db.sql` |
 | PE4 | Consultas SQL de negocio | `m4_consultas_negocio.sql` |
-
 ---
 
 # PE3: Script SQL para esquema normalizado y datos iniciales
