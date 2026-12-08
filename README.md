@@ -10,7 +10,6 @@ Repositorio con las pre-entregas del curso de Data Analytics (Coderhouse, comisi
 ---
 
 # PE3: Script SQL para esquema normalizado y datos iniciales
-# PE3: Script SQL para esquema normalizado y datos iniciales
 ## Ventas_Tech_DB — Modelo relacional normalizado (3NF) en SQL Server
 
 Pre-entrega 3 del curso de Data Analytics (Coderhouse). Creación del modelo de datos de TechStore (caso ficticio), una cadena de tiendas de tecnología: estructura, relaciones, carga inicial y validación. El script es autónomo: crea la base Ventas_Tech_DB si no existe, así que puede ejecutarse desde cero en cualquier instancia de SQL Server.
