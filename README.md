@@ -9,6 +9,7 @@ Repositorio con las pre-entregas del curso de Data Analytics (Coderhouse, comisi
 | PE3 | Esquema normalizado y datos iniciales | `ventas_tech_db.sql` |
 | PE4 | Consultas SQL de negocio | `m4_consultas_negocio.sql` |
 | PE5 | Consultas con JOINs | `m5_consultas_joins.sql` |
+| PE6 | Pipeline ETL con Power Query y M | `Pipeline_ETL_Puma_Astrid.pbix` · `Pipeline_ETL_Puma_Astrid.pdf` · `RetailPro_ETL_Dataset_.xlsx` |
 ---
 
 # PE3: Script SQL para esquema normalizado y datos iniciales
@@ -148,3 +149,44 @@ Ejecutar primero `ventas_tech_db.sql` (PE3) y después `m5_consultas_joins.sql` 
 
 ### 🛠️ Herramientas
 SQL Server Express · SSMS · T-SQL (`INNER JOIN`, `LEFT JOIN`, `UNION ALL`, subconsultas)
+
+---
+
+# PE6: Pipeline ETL con Power Query y M
+
+📄 **Documentación paso a paso:** [`Pipeline_ETL_Puma_Astrid.pdf`](Pipeline_ETL_Puma_Astrid.pdf). Incluye capturas de los pasos aplicados en cada tabla, la tabla de transformaciones con el *qué* y el *por qué* de cada decisión, y el código M documentado.
+
+## Limpieza y modelado de datos de RetailPro en Power BI 
+
+Pipeline ETL construido en Power Query sobre un dataset ampliado de RetailPro (`RetailPro_ETL_Dataset_.xlsx`, provisto por el curso), con datos sucios a propósito: duplicados, nulos y valores inconsistentes. El resultado son tablas limpias, tipadas y listas para modelar.
+
+### 🧹 Problemas detectados y cómo se resolvieron
+
+| Problema | Dónde | Decisión |
+|---|---|---|
+| **Duplicados** | Clientes (4), Productos (2), Ventas (28) | Eliminados con `Table.Distinct` sobre la clave de cada tabla |
+| **Nulos en texto** | `canal` (38) y campos de clientes | Reemplazados por `"Sin dato"`, para no perder la fila y dejar visible el faltante |
+| **Nulos en números y fechas** | `costo` (4), `stock` (3), `total_venta` (9), `hora_venta` (29) | **Conservados como nulos:** no se inventan valores |
+| **Valores inconsistentes** | `canal`, `segmento`, `activo` ("Sí", "SI", "No") | Normalizados (`Text.Proper`, reemplazos) y `activo` convertido a tipo lógico (true/false) |
+
+### 📊 Antes y después
+
+| Tabla | Filas originales | Filas limpias |
+|---|---|---|
+| Clientes | 244 | 240 |
+| Productos | 47 | 45 |
+| Ventas | 4 847 | 4 819 |
+| Categorías | 7 | 7 |
+| Territorios | 8 | 8 |
+
+### 🔗 Enriquecimiento
+`Fact_Ventas` se enriqueció con **Merge (Left Outer)**, el equivalente a un `LEFT JOIN`, para traer `nombre_producto` desde `Dim_Productos` y `nombre_categoria` desde `Dim_Categorias`. Se usó Left Outer para no perder ninguna venta aunque no encontrara pareja.
+
+### 🧠 Aprendizajes
+- **No inventar datos:** un nulo honesto es mejor que un valor imputado sin criterio.
+- **Normalizar antes de agrupar:** "Sí", "SI" y "si" son tres categorías distintas para Power BI.
+- **Mejora para próximas versiones (feedback del profesor):** agregar un **control de coincidencias después de cada Merge**, para verificar cuántas filas encontraron pareja y que el total de filas no cambie.
+- **Pensar en el uso posterior:** los nulos de `costo` se conservaron sabiendo que, en DAX, un nulo se comporta como 0 en las restas. Por eso los cálculos de margen deben excluir los productos sin costo.
+
+### 🛠️ Herramientas
+Power BI Desktop · Power Query · Lenguaje M
