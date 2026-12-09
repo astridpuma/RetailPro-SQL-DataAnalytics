@@ -2,75 +2,93 @@
 
 **Análisis de datos de una distribuidora de tecnología mediante SQL Server y Power BI.**
 
-Repositorio del proyecto desarrollado para el curso de Data Analytics de Coderhouse (comisión 91075). Documenta el proceso completo: desde el planteamiento del problema de negocio y la construcción de una base de datos relacional hasta la transformación, modelado y análisis de datos en Power BI.
+Este repositorio documenta el desarrollo de una solución de análisis de datos para RetailPro, una distribuidora ficticia de tecnología. El proyecto abarca desde el planteamiento del problema de negocio y la construcción de una base de datos relacional hasta la transformación, el modelado analítico y la preparación de indicadores en Power BI.
 
 ---
 
-## 1. Objetivo del proyecto
+## 1. Objetivo y alcance
 
-RetailPro es una distribuidora ficticia de tecnología. El proyecto busca construir una solución de análisis de datos que permita transformar información comercial en indicadores útiles para la toma de decisiones.
+El objetivo es transformar datos comerciales en información que permita responder preguntas de negocio y apoyar la toma de decisiones.
 
-El trabajo se desarrolla progresivamente en dos etapas:
+El desarrollo se organiza en dos etapas conectadas:
 
-- **SQL Server:** construcción de la base de datos, consultas de negocio y enriquecimiento de información mediante JOINs.
-- **Power BI:** limpieza y transformación de datos (ETL), modelado dimensional, creación de medidas DAX y diseño de un dashboard ejecutivo.
+- **SQL Server:** diseño e implementación de la base de datos, consultas comerciales e integración de tablas.
+- **Power BI:** limpieza y transformación (ETL), modelado dimensional, medidas DAX y diseño de visualizaciones.
 
-## 2. Herramientas utilizadas
+## 2. Herramientas
 
 | Herramienta | Uso |
 |---|---|
-| SQL Server Express / SSMS | Creación de base de datos y consultas T-SQL |
+| SQL Server Express / SSMS | Creación de la base de datos y consultas T-SQL |
 | Power BI Desktop | Transformación, modelado y visualización |
-| Power Query / Lenguaje M | Proceso ETL y limpieza de datos |
-| DAX | Creación de medidas e indicadores |
-| GitHub | Control de versiones y documentación del proyecto |
+| Power Query / Lenguaje M | Limpieza y transformación de datos |
+| DAX | Cálculo de medidas e indicadores |
+| GitHub | Versionado y documentación del proyecto |
 
-## 3. Estructura del repositorio
+## 3. Navegación del repositorio
 
-El proyecto está organizado por pre-entregas, siguiendo el orden de desarrollo:
-
-| Etapa | Entregable | Contenido |
+| Etapa | Archivo(s) | Contenido |
 |---|---|---|
 | PE1 | `Pre-entrega-1.pdf` | Brief, problema de negocio, preguntas de análisis y KPIs. |
 | PE2 | `Pre_entrega_2_Modelo_de_datos_RetailPro.pdf` | Diseño del modelo relacional y normalización. |
 | PE3 | `ventas_tech_db.sql` | Creación de la base de datos, tablas, relaciones y carga inicial. |
 | PE4 | `m4_consultas_negocio.sql` | Consultas SQL para responder preguntas comerciales. |
-| PE5 | `m5_consultas_joins.sql` | Cruce de tablas, enriquecimiento y validación de información. |
-| PE6 | `Pipeline_ETL_Puma_Astrid.pbix` y `Pipeline_ETL_Puma_Astrid.pdf` | Limpieza y transformación de datos con Power Query. |
-| PE6 | `RetailPro_ETL_Dataset_.xlsx` | Dataset ampliado utilizado en el proceso ETL. |
+| PE5 | `m5_consultas_joins.sql` | Integración de tablas y consultas de validación. |
+| PE6 | `Pipeline_ETL_Puma_Astrid.pbix`, `Pipeline_ETL_Puma_Astrid.pdf`, `RetailPro_ETL_Dataset_.xlsx` | Limpieza y transformación de datos con Power Query. |
 | PE7 | `PE7_Dashboard-RetailPro.png` | Boceto del dashboard ejecutivo. |
-| PE8 | `Puma_Astrid_Checkpoint2.pbix` y `Puma_Astrid_Checkpoint2.pdf` | Modelo dimensional y medidas DAX. |
+| PE8 | `Puma_Astrid_Checkpoint2.pbix`, `Puma_Astrid_Checkpoint2.pdf` | Modelo dimensional y medidas DAX. |
+
+---
 
 ## 4. Desarrollo del proyecto
 
-### PE1–PE2 | Planteamiento y diseño de datos
+### PE1–PE2 | Planteamiento del problema y diseño de datos
 
-Se define el contexto de negocio, las preguntas que orientan el análisis y los indicadores necesarios para responderlas.
+**Qué se desarrolla**
 
-Posteriormente, se diseña un modelo relacional normalizado en tercera forma normal (3NF), separando clientes, productos, categorías y ventas para reducir redundancias y mantener la integridad de los datos.
+Se define el contexto de RetailPro, las preguntas que orientan el análisis y los indicadores necesarios para responderlas. A partir de ese alcance se diseña un modelo relacional normalizado en tercera forma normal (3NF).
+
+**Para qué sirve**
+
+Establece qué necesita conocer el negocio y cómo organizar los datos para responder esas preguntas con consistencia, evitando redundancias y manteniendo la integridad referencial.
+
+**Entregables y contexto**
+
+- `Pre-entrega-1.pdf`: brief, problema de negocio, preguntas de análisis y KPIs.
+- `Pre_entrega_2_Modelo_de_datos_RetailPro.pdf`: estructura del modelo relacional y decisiones de normalización.
+
+**Criterios aplicados**
+
+- Separar clientes, productos, categorías y ventas en entidades relacionadas.
+- Utilizar claves primarias y foráneas para representar las relaciones.
+- Definir las necesidades analíticas antes de construir las consultas.
 
 ### PE3 | Construcción de la base de datos
 
-Se implementa el modelo en SQL Server mediante la base `Ventas_Tech_DB`.
+**Qué se desarrolla**
 
-**Tablas del modelo:**
+Se implementa en SQL Server el modelo relacional mediante la base `Ventas_Tech_DB`. El script `ventas_tech_db.sql` crea las tablas, define sus restricciones y carga los datos iniciales.
 
-| Tabla | Granularidad | Descripción |
+**Para qué sirve**
+
+Proporciona una fuente estructurada y consistente para desarrollar las consultas comerciales de la PE4 y las consultas de integración de la PE5.
+
+**Contexto del modelo**
+
+| Tabla | Una fila representa | Relación |
 |---|---|---|
-| `categorias` | Una fila por categoría | Clasificación de productos. |
-| `clientes` | Una fila por cliente | Información de los clientes. |
-| `productos` | Una fila por producto | Catálogo y relación con categorías. |
-| `ventas` | Una fila por venta | Registro de transacciones comerciales. |
+| `categorias` | Una categoría | Una categoría puede tener varios productos. |
+| `clientes` | Un cliente | Un cliente puede tener varias ventas. |
+| `productos` | Un producto | Un producto pertenece a una categoría y puede aparecer en varias ventas. |
+| `ventas` | Una operación de venta de un producto | Cada registro referencia un cliente y un producto. |
 
-**Relaciones principales:**
+Relaciones principales:
 
-- `categorias` → `productos`: relación 1:N.
-- `productos` → `ventas`: relación 1:N.
-- `clientes` → `ventas`: relación 1:N.
+- `categorias` → `productos`: 1:N.
+- `clientes` → `ventas`: 1:N.
+- `productos` → `ventas`: 1:N.
 
-El script incorpora claves primarias y foráneas, restricciones `UNIQUE`, valores por defecto y tipos de datos adecuados para cada atributo.
-
-**Validación de la carga inicial:**
+**Resultados de la carga inicial**
 
 | Tabla | Registros |
 |---|---:|
@@ -79,15 +97,41 @@ El script incorpora claves primarias y foráneas, restricciones `UNIQUE`, valore
 | Productos | 6 |
 | Ventas | 10 |
 
-**Decisión técnica:** se utiliza `DECIMAL(10,2)` para los valores monetarios, evitando los problemas de precisión de los tipos aproximados como `FLOAT`. También se conserva `precio_unitario` en la tabla de ventas para registrar el precio aplicado en el momento de cada transacción.
+**Precisiones técnicas**
+
+- Se utilizan claves primarias y foráneas, `UNIQUE`, `DEFAULT` y restricciones `NOT NULL`.
+- Se utiliza `DECIMAL(10,2)` para valores monetarios, evitando la aproximación de tipos como `FLOAT`.
+- `precio_unitario` se conserva en `ventas` para registrar el precio aplicado en el momento de la transacción.
+- El script utiliza instrucciones `DROP TABLE` para reconstruir las tablas en orden inverso a sus dependencias. **Su ejecución elimina las tablas existentes y sus datos:** utilizarlo únicamente en un entorno de práctica o después de realizar un respaldo.
+
+**Flujo de ejecución**
+
+1. Abrir `ventas_tech_db.sql` en SQL Server Management Studio.
+2. Ejecutar el script para crear la base, las tablas y cargar los registros.
+3. Revisar los resultados de validación de cada tabla.
 
 ### PE4 | Consultas de negocio con SQL
 
-Se desarrollan consultas sobre la tabla `ventas` para responder preguntas comerciales utilizando agregaciones, agrupaciones, filtros y expresiones condicionales.
+**Qué se desarrolla**
 
-**Técnicas aplicadas:** `SUM`, `AVG`, `COUNT`, `GROUP BY`, `HAVING`, `TOP`, CTE y `CASE WHEN`.
+Se construyen consultas sobre la tabla `ventas` para responder preguntas comerciales mediante agregaciones, agrupaciones, filtros y expresiones condicionales.
 
-**Resultados principales (marzo de 2024):**
+**Para qué sirve**
+
+Permite obtener indicadores iniciales de facturación, identificar productos relevantes y analizar el comportamiento de compra de los clientes.
+
+**Contexto de las consultas**
+
+| Análisis | Pregunta de negocio | Técnicas principales |
+|---|---|---|
+| Resumen mensual | ¿Cuánto se facturó, cuántos pedidos hubo y cuál fue el ticket promedio? | `MONTH()`, `SUM`, `COUNT`, `AVG`, `GROUP BY` |
+| Ranking de productos | ¿Qué productos generan mayor facturación? | `TOP`, `GROUP BY`, `ORDER BY` |
+| Clientes recurrentes | ¿Qué clientes compraron más de una vez y cuánto gastaron? | `GROUP BY`, `HAVING` |
+| Comparación contra promedio | ¿Qué productos facturan por encima o por debajo del promedio? | CTE, subconsulta, `CASE WHEN` |
+
+El importe de cada registro se calcula como `cantidad * precio_unitario`. En esta etapa se consulta principalmente la tabla `ventas`; los nombres de clientes y productos se incorporan posteriormente mediante JOINs.
+
+**Resultados principales — marzo de 2024**
 
 | Indicador | Resultado |
 |---|---:|
@@ -95,46 +139,75 @@ Se desarrollan consultas sobre la tabla `ventas` para responder preguntas comerc
 | Cantidad de pedidos | 10 |
 | Ticket promedio | 644.40 |
 
-**Hallazgos identificados:**
+**Hallazgos**
 
-- **Concentración de ingresos:** el producto 1 (Laptop Pro 15) genera aproximadamente el 56% de la facturación.
-- **Volumen frente a valor:** el producto 2 (Mouse Inalámbrico) registra 13 unidades vendidas, pero genera 364.00.
-- **Clientes de alto valor:** los clientes 1 y 5 registran los mayores importes de compra, lo que permite explorar oportunidades de venta cruzada.
+- **Concentración de ingresos:** el producto 1 (Laptop Pro 15) genera 3,600.00, aproximadamente el 56% de la facturación.
+- **Volumen frente a valor:** el producto 2 (Mouse Inalámbrico) registra 13 unidades vendidas y genera 364.00.
+- **Clientes de mayor facturación:** los clientes 1 y 5 registran los mayores importes de compra. Sus compras permiten explorar oportunidades de venta cruzada.
 
-**Aprendizaje:** se diferencia el conteo de transacciones (`COUNT`) de la suma de unidades (`SUM`) y se utiliza `HAVING` para filtrar resultados agregados.
+**Criterios y precisiones técnicas**
+
+- `COUNT(*)` cuenta registros o pedidos; `SUM(cantidad)` suma unidades. No representan lo mismo.
+- `WHERE` filtra filas antes de agrupar; `HAVING` filtra grupos después de la agregación.
+- Para comparar la facturación por producto contra el promedio, primero se calcula el total de cada producto y luego el promedio de esos totales.
+- El ticket promedio se valida mediante la relación facturación total / cantidad de pedidos: 6,444 / 10 = 644.40.
+- La muestra contiene 10 ventas de un solo mes. Los resultados describen marzo de 2024, pero no permiten concluir tendencias ni estacionalidad.
+- La base inicial no incluye costos; por lo tanto, la facturación no debe interpretarse como rentabilidad.
+
+**Flujo de ejecución**
+
+Ejecutar primero `ventas_tech_db.sql` y luego `m4_consultas_negocio.sql` en SSMS.
 
 ### PE5 | Integración de tablas mediante JOINs
 
-Se amplía el análisis mediante el cruce de las cuatro tablas del modelo relacional.
+**Qué se desarrolla**
 
-**Consultas desarrolladas:**
+Se integran las tablas de `Ventas_Tech_DB` para enriquecer los registros de venta con información de clientes, productos y categorías. También se desarrollan consultas para identificar entidades sin movimiento y comparar resultados por período.
+
+**Para qué sirve**
+
+Permite analizar las ventas con atributos descriptivos del negocio, validar la integridad de las relaciones y preparar una fuente de información más completa para el análisis posterior.
+
+**Contexto de las consultas**
 
 | Consulta | Objetivo | Técnica |
 |---|---|---|
-| 1 | Obtener información enriquecida de cada venta. | `INNER JOIN` |
-| 2 | Identificar clientes sin compras. | `LEFT JOIN` + `IS NULL` |
-| 3 | Identificar productos sin ventas. | `LEFT JOIN` + `IS NULL` |
-| 4 | Comparar la facturación semanal. | `UNION ALL` + `GROUP BY` |
+| 1 | Obtener información enriquecida de cada venta. | `INNER JOIN` entre ventas, clientes, productos y categorías. |
+| 2 | Identificar clientes sin compras. | `LEFT JOIN` + `IS NULL`. |
+| 3 | Identificar productos sin ventas. | `LEFT JOIN` + `IS NULL`. |
+| 4 | Comparar la facturación semanal. | `UNION ALL` + `GROUP BY`. |
 
-**Resultados y hallazgos:**
+**Resultados y hallazgos**
 
 - La consulta base devuelve 10 registros, uno por cada venta.
 - Ninguno de los 5 clientes está sin compras.
 - Los 6 productos registran ventas durante el período analizado.
-- La categoría Computación concentra el 77% de la facturación (4,950 de 6,444).
+- La categoría Computación concentra el 77% de la facturación: 4,950 de un total de 6,444.
 - La semana 2 registra una facturación 22% inferior a la semana 1.
 
-**Validación:** la suma de la facturación semanal coincide con la facturación total del mes. Asimismo, se verifica que los JOINs no dupliquen ni descarten registros.
+**Criterios y precisiones técnicas**
 
-La primera consulta constituye la fuente de datos enriquecida para el análisis posterior en Power BI.
+- `INNER JOIN` conserva registros con coincidencias en las tablas relacionadas.
+- `LEFT JOIN` permite identificar registros de la tabla izquierda que no tienen correspondencia en la derecha.
+- `UNION ALL` combina resultados sin eliminar duplicados; por ello, las consultas deben producir conjuntos compatibles y controlar la granularidad.
+- Se valida que la facturación resultante de los JOINs coincida con la tabla `ventas` y que no existan duplicaciones o pérdidas de registros.
+- La consulta 1 funciona como fuente enriquecida para el análisis en Power BI.
+
+**Flujo de ejecución**
+
+Ejecutar `ventas_tech_db.sql`, después `m4_consultas_negocio.sql` y finalmente `m5_consultas_joins.sql`.
 
 ### PE6 | ETL: limpieza y transformación de datos
 
-Se desarrolla un pipeline ETL en Power Query utilizando un dataset ampliado proporcionado por el curso.
+**Qué se desarrolla**
 
-A diferencia de las primeras etapas, que trabajan con 10 ventas de marzo de 2024, esta etapa utiliza información comercial de enero de 2025 a septiembre de 2026.
+Se implementa un proceso ETL en Power Query utilizando un dataset ampliado proporcionado para el proyecto. Esta etapa trabaja con información de enero de 2025 a septiembre de 2026, distinta de la base inicial de 10 ventas de marzo de 2024.
 
-**Volumen de datos después de la limpieza:**
+**Para qué sirve**
+
+Permite preparar datos de mayor volumen para el análisis en Power BI, estandarizando estructuras y valores, tratando duplicados y nulos, y enriqueciendo la tabla de ventas mediante combinaciones.
+
+**Contexto y volumen de datos**
 
 | Tabla | Registros originales | Registros finales |
 |---|---:|---:|
@@ -144,28 +217,48 @@ A diferencia de las primeras etapas, que trabajan con 10 ventas de marzo de 2024
 | Categorías | 7 | 7 |
 | Territorios | 8 | 8 |
 
-**Principales transformaciones:**
+**Transformaciones aplicadas**
 
-| Problema identificado | Tratamiento aplicado |
+| Situación identificada | Tratamiento |
 |---|---|
-| Registros duplicados | Eliminación mediante `Table.Distinct`, utilizando las claves de cada tabla. |
+| Registros duplicados | Eliminación mediante `Table.Distinct`, utilizando las claves definidas para cada tabla. |
 | Nulos en campos de texto | Reemplazo por "Sin dato" cuando corresponde. |
 | Nulos en campos numéricos y fechas | Conservación de los valores nulos, sin imputaciones arbitrarias. |
 | Valores inconsistentes | Normalización de categorías y conversión de tipos de datos. |
+| Enriquecimiento de ventas | `Merge Queries` con combinación Left Outer para incorporar atributos relacionados sin descartar filas de la tabla principal. |
 
-Posteriormente, se utiliza `Merge Queries` con tipo de combinación Left Outer para enriquecer la tabla de ventas con atributos de productos y categorías, evitando descartar transacciones sin coincidencia.
+**Criterios y precisiones técnicas**
 
-**Criterio aplicado:** preservar la información original y no inventar valores cuando no existe evidencia suficiente para completarlos.
+- Se prioriza preservar los registros y no inventar valores cuando no existe evidencia suficiente para completarlos.
+- La combinación Left Outer conserva las filas de la tabla principal aunque no exista coincidencia en la tabla relacionada.
+- Se conservan 9 valores nulos en `total_venta`; por ello, los indicadores de facturación pueden estar ligeramente subestimados.
+- Los resultados de esta etapa corresponden al dataset ampliado y no deben mezclarse con los resultados de marzo de 2024 de las consultas SQL iniciales.
 
-**Documentación complementaria:** `Pipeline_ETL_Puma_Astrid.pdf`, que contiene las transformaciones realizadas, sus justificaciones y el código M.
+**Documentación complementaria**
+
+- `Pipeline_ETL_Puma_Astrid.pbix`: archivo de Power BI con el proceso de transformación.
+- `Pipeline_ETL_Puma_Astrid.pdf`: documentación de las transformaciones, justificaciones y código M.
+- `RetailPro_ETL_Dataset_.xlsx`: dataset utilizado en el proceso.
+
+**Flujo de revisión**
+
+Abrir el archivo Excel para consultar los datos de origen y luego el PBIX para revisar los pasos de transformación en Power Query. El PDF complementa la revisión técnica.
 
 ### PE7 | Diseño del dashboard ejecutivo
 
-Se desarrolla un boceto del dashboard antes de su implementación en Power BI, definiendo la jerarquía visual, los indicadores y los gráficos necesarios para responder las preguntas del negocio.
+**Qué se desarrolla**
 
-**Objetivo analítico:** identificar qué categoría explica la caída del 14% en las ventas de Q3 frente a Q2, considerando que las unidades vendidas se mantienen estables.
+Se elabora un boceto del dashboard ejecutivo para definir la jerarquía visual, los indicadores y los gráficos necesarios antes de su implementación en Power BI.
 
-**Componentes definidos:**
+**Para qué sirve**
+
+Permite organizar la lectura de los resultados y asegurar que las visualizaciones respondan a una pregunta de negocio concreta, en lugar de limitarse a mostrar métricas aisladas.
+
+**Contexto del análisis**
+
+La pregunta que orienta el diseño es: ¿qué categoría explica la caída del 14% en las ventas de Q3 frente a Q2, considerando que las unidades vendidas se mantienen estables?
+
+**Componentes propuestos**
 
 - KPIs: ventas YTD, ticket promedio, margen bruto y variación interanual.
 - Evolución temporal: comparación de ventas y unidades por trimestre.
@@ -173,13 +266,27 @@ Se desarrolla un boceto del dashboard antes de su implementación en Power BI, d
 - Detalle comercial: ranking de productos y variación de ventas y unidades.
 - Segmentadores: período, canal y región.
 
-El diseño prioriza una lectura progresiva: primero los indicadores generales, después los factores que explican el comportamiento y finalmente el detalle por producto.
+**Criterios de diseño y precisiones**
+
+- Se prioriza una lectura progresiva: indicadores generales, factores que explican el comportamiento y detalle por producto.
+- El boceto representa la propuesta de organización visual; no debe confundirse con un dashboard final implementado.
+- La interpretación de la caída del 14% requiere revisar los datos por categoría y validar que la comparación entre trimestres utilice períodos equivalentes.
+
+**Entregable**
+
+`PE7_Dashboard-RetailPro.png`: boceto del dashboard ejecutivo.
 
 ### PE8 | Modelado dimensional y medidas DAX
 
-Se construye el modelo analítico en estrella para facilitar la exploración de los datos y el cálculo de indicadores en Power BI.
+**Qué se desarrolla**
 
-**Estructura del modelo:**
+Se construye el modelo analítico en estrella en Power BI y se crean medidas DAX para calcular indicadores y facilitar el análisis desde distintas dimensiones.
+
+**Para qué sirve**
+
+El modelo dimensional organiza los datos para su exploración y permite que las medidas respondan a filtros de tiempo, clientes, productos y territorios.
+
+**Contexto del modelo**
 
 | Relación | Clave |
 |---|---|
@@ -189,11 +296,11 @@ Se construye el modelo analítico en estrella para facilitar la exploración de 
 | `Dim_Fechas` → `Fact_Ventas` | Fecha de venta |
 | `Dim_Territorios` → `Dim_Clientes` | Territorio del cliente |
 
-Las relaciones son 1:N, activas y con dirección de filtro única.
+Las relaciones se configuran como 1:N, activas y con dirección de filtro única, según el diseño documentado en el entregable.
 
-**Medidas DAX desarrolladas:**
+**Medidas DAX desarrolladas**
 
-| Medida | Función | Propósito |
+| Medida | Función utilizada | Propósito |
 |---|---|---|
 | Total Ventas | `SUM` | Calcular facturación. |
 | Ventas Online | `CALCULATE` | Filtrar ventas del canal Online. |
@@ -201,19 +308,26 @@ Las relaciones son 1:N, activas y con dirección de filtro única.
 | Ventas LY | `SAMEPERIODLASTYEAR` | Comparar con el período anterior. |
 | % Crecimiento Anual | `VAR` + `DIVIDE` | Medir variación interanual. |
 
-**Validaciones principales:**
+**Resultados y validaciones**
 
-- La medida YTD acumula correctamente las ventas mes a mes y se reinicia al comenzar el año.
+- La medida YTD acumula las ventas mes a mes y se reinicia al comenzar el año.
 - Ventas LY no devuelve valores para 2025 cuando no existe información de 2024.
-- El crecimiento acumulado entre enero y septiembre de 2026 es de **8.06% frente al mismo período de 2025**.
+- El crecimiento acumulado entre enero y septiembre de 2026 es de 8.06% frente al mismo período de 2025.
 
-**Decisión de modelado:** se evita una relación directa entre categorías y ventas, porque generaba caminos de filtrado alternativos. La categoría se obtiene a través de productos.
+**Decisiones y precisiones técnicas**
 
-**Limitación:** se conservan 9 valores nulos en `total_venta` del proceso ETL. Por ello, los indicadores de facturación pueden estar ligeramente subestimados.
+- Se evita una relación directa entre categorías y ventas porque generaba caminos de filtrado alternativos; la categoría se obtiene a través de productos.
+- La interpretación de las medidas temporales depende de la cobertura de la tabla de fechas y de la disponibilidad de períodos comparables.
+- Se conservan 9 valores nulos en `total_venta` del proceso ETL, lo que puede afectar los indicadores de facturación.
+
+**Documentación complementaria**
+
+- `Puma_Astrid_Checkpoint2.pbix`: modelo dimensional y medidas en Power BI.
+- `Puma_Astrid_Checkpoint2.pdf`: documentación del checkpoint y sus decisiones técnicas.
 
 ---
 
-## 5. Cómo ejecutar el proyecto
+## 5. Cómo reproducir el proyecto
 
 ### Requisitos
 
@@ -221,47 +335,34 @@ Las relaciones son 1:N, activas y con dirección de filtro única.
 - SQL Server Management Studio (SSMS).
 - Power BI Desktop.
 
-### Ejecución de los scripts SQL
-
-Para reproducir las primeras etapas, ejecutar los archivos en este orden:
+### Orden de ejecución de los scripts SQL
 
 | Orden | Archivo | Resultado |
 |---|---|---|
-| 1 | `ventas_tech_db.sql` | Crea la base `Ventas_Tech_DB` y carga los datos iniciales. |
+| 1 | `ventas_tech_db.sql` | Crea `Ventas_Tech_DB`, sus tablas y los datos iniciales. |
 | 2 | `m4_consultas_negocio.sql` | Ejecuta las consultas de análisis comercial. |
-| 3 | `m5_consultas_joins.sql` | Ejecuta las consultas de integración de tablas. |
+| 3 | `m5_consultas_joins.sql` | Ejecuta las consultas de integración y validación. |
 
-**Importante:** el script de creación utiliza instrucciones `DROP TABLE` para reconstruir las tablas. Su ejecución elimina las tablas existentes y sus datos. Utilizarlo únicamente en un entorno de práctica o después de respaldar la información.
+**Advertencia:** `ventas_tech_db.sql` utiliza `DROP TABLE` para reconstruir las tablas. Ejecutarlo elimina las tablas existentes y sus datos. Usarlo únicamente en un entorno de práctica o después de respaldar la información.
 
-### Ejecución en Power BI
+### Revisión de los archivos de Power BI
 
-1. Abrir `RetailPro_ETL_Dataset_.xlsx` para revisar el dataset ampliado.
-2. Abrir `Pipeline_ETL_Puma_Astrid.pbix` para consultar el proceso ETL.
-3. Revisar `Puma_Astrid_Checkpoint2.pbix` para consultar el modelo dimensional y las medidas DAX.
+1. Consultar `RetailPro_ETL_Dataset_.xlsx` para revisar el dataset ampliado.
+2. Abrir `Pipeline_ETL_Puma_Astrid.pbix` para inspeccionar el proceso ETL.
+3. Abrir `Puma_Astrid_Checkpoint2.pbix` para revisar el modelo dimensional y las medidas DAX.
+4. Utilizar los PDF asociados como documentación complementaria.
 
-Los archivos PDF complementan los proyectos de Power BI con la documentación de las transformaciones y decisiones técnicas.
+## 6. Hilo conductor del proyecto
 
----
+El desarrollo conecta las distintas etapas de un flujo de trabajo de Data Analytics:
 
-## 6. Consideraciones y limitaciones
+**Planteamiento del negocio → Modelo relacional → Consultas SQL → Integración de datos → ETL → Modelo dimensional → Medidas DAX → Análisis y visualización.**
 
-- Las primeras consultas SQL utilizan una base de práctica de 10 ventas correspondientes a marzo de 2024. Sus resultados son descriptivos y no permiten establecer tendencias comerciales.
-- El proceso ETL y el modelo dimensional utilizan un dataset ampliado de 4,819 ventas, correspondiente al período enero de 2025–septiembre de 2026. No deben mezclarse los resultados de ambas fuentes como si pertenecieran al mismo período.
-- La base SQL inicial no incluye costos ni márgenes. Por tanto, la facturación no debe interpretarse como rentabilidad.
-- Los valores nulos de `total_venta` conservados en el ETL pueden afectar ligeramente los indicadores de facturación.
-- Las conclusiones comerciales deben interpretarse considerando el período, la cobertura y la calidad de los datos utilizados.
-
-## 7. Resultado del proyecto
-
-RetailPro documenta un flujo de trabajo de Data Analytics que conecta la gestión de datos con las necesidades de negocio:
-
-**Modelo relacional → Consultas SQL → Integración de datos → ETL → Modelo dimensional → Medidas DAX → Análisis y visualización.**
-
-El principal aprendizaje del proyecto es que un análisis confiable no depende únicamente de construir consultas o gráficos, sino de mantener la trazabilidad de los datos, justificar las transformaciones y validar que los indicadores respondan correctamente a las preguntas del negocio.
+Cada etapa prepara los datos o define los criterios necesarios para la siguiente. La trazabilidad entre fuentes, transformaciones y métricas permite interpretar los resultados considerando su período, cobertura y calidad.
 
 ---
 
-**Autora:** Astrid Puma Alvites  
-**Programa:** Data Analytics – Coderhouse  
-**Comisión:** 91075  
+**Proyecto:** RetailPro  
+**Área:** Data Analytics  
+**Herramientas principales:** SQL Server y Power BI  
 **Repositorio:** [RetailPro-SQL-DataAnalytics](https://github.com/astridpuma/RetailPro-SQL-DataAnalytics)
