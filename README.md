@@ -10,6 +10,7 @@ Repositorio con las pre-entregas del curso de Data Analytics (Coderhouse, comisi
 | PE4 | Consultas SQL de negocio | `m4_consultas_negocio.sql` |
 | PE5 | Consultas con JOINs | `m5_consultas_joins.sql` |
 | PE6 | Pipeline ETL con Power Query y M | `Pipeline_ETL_Puma_Astrid.pbix` · `Pipeline_ETL_Puma_Astrid.pdf` · `RetailPro_ETL_Dataset_.xlsx` |
+| PE7 | Boceto del dashboard RetailPro | `PE7_Dashboard-RetailPro.png` |
 ---
 
 # PE3: Script SQL para esquema normalizado y datos iniciales
@@ -190,3 +191,36 @@ Pipeline ETL construido en Power Query sobre un dataset ampliado de RetailPro (`
 
 ### 🛠️ Herramientas
 Power BI Desktop · Power Query · Lenguaje M
+
+---
+
+# PE7: Boceto del dashboard RetailPro
+## Planificar antes de construir
+
+Boceto (wireframe) del dashboard ejecutivo que se construirá en Power BI. Define qué información mostrar, dónde ubicarla y por qué, antes de abrir la herramienta.
+
+![Boceto del dashboard RetailPro](PE7_Dashboard-RetailPro.png)
+
+### 🎯 Propósito
+Permitir al gerente de RetailPro identificar qué categoría explica la caída de 14% en las ventas de Q3 frente a Q2, con unidades estables, para ajustar la estrategia comercial por tipo de producto o canal.
+
+### 🗺️ Estructura (patrón de lectura en Z)
+
+| Zona | Contenido | Pregunta del brief (PE1) |
+|---|---|---|
+| Segmentadores | Período · Canal · Región | P3 (regiones) y P4 (canales) |
+| **Zona de Oro** | Ventas YTD · Ticket promedio · Margen bruto % · Variación YoY | P1 (precio, volumen o mix) |
+| Media izquierda | Líneas: ventas vs. unidades por trimestre (eje secundario) | P1 |
+| Media derecha | Barras: ventas por categoría, Q2 vs Q3 (Computación resaltada) | P2 |
+| Inferior | Tabla: top productos con variación % de ventas y unidades | Detalle de P1 y P2 |
+
+### 🧠 Decisiones de diseño
+- **Ventas y unidades en el mismo gráfico:** hace visible la contradicción central del problema (las ventas caen con unidades estables) sin usar un KPI extra.
+- **Comparación YoY además de QoQ:** al comparar Q3 2026 con Q3 2025, el resultado es casi igual (+0.7%). Esto sugiere que parte de la caída se explica porque Q2 2026 fue excepcionalmente alto (+18% vs Q2 2025), y no solo por un mal Q3. El KPI YoY controla la estacionalidad.
+- **Margen bruto %:** el dataset incluye costo y descuento, lo que permite evaluar si los descuentos para cerrar ventas reducen la rentabilidad.
+- **Canal y región como segmentadores:** cubren las preguntas 3 y 4 sin sumar gráficos. El dashboard se mantiene en 7 elementos.
+- **Color con intención:** gris para el contexto y naranja solo para la categoría que explica la caída.
+- **Revelación progresiva:** resumen (KPIs) → análisis (categoría y tendencia) → detalle (productos).
+
+### 🛠️ Herramientas
+Figma (wireframe) · Principios de jerarquía visual y storytelling con datos
