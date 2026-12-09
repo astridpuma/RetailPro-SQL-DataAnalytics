@@ -11,6 +11,7 @@ Repositorio con las pre-entregas del curso de Data Analytics (Coderhouse, comisi
 | PE5 | Consultas con JOINs | `m5_consultas_joins.sql` |
 | PE6 | Pipeline ETL con Power Query y M | `Pipeline_ETL_Puma_Astrid.pbix` · `Pipeline_ETL_Puma_Astrid.pdf` · `RetailPro_ETL_Dataset_.xlsx` |
 | PE7 | Boceto del dashboard RetailPro | `PE7_Dashboard-RetailPro.png` |
+| PE8 | Modelo de datos y medidas DAX | `Puma_Astrid_Checkpoint2.pbix` · `Puma_Astrid_Checkpoint2.pdf` |
 ---
 
 # PE3: Script SQL para esquema normalizado y datos iniciales
@@ -224,3 +225,49 @@ Permitir al gerente de RetailPro identificar qué categoría explica la caída d
 
 ### 🛠️ Herramientas
 Figma (wireframe) · Principios de jerarquía visual y storytelling con datos
+
+---
+
+# PE8: Modelo de datos con relaciones y medidas DAX
+## Darle inteligencia al modelo
+
+Continuación del pipeline ETL de la PE6 (`Pipeline_ETL_Puma_Astrid.pbix`): se construyó un modelo en estrella con relaciones 1:N, una tabla calendario y cinco medidas DAX fundamentales.
+
+📄 **Documentación:** [`Puma_Astrid_Checkpoint2.pdf`](Puma_Astrid_Checkpoint2.pdf) · **Modelo:** `Puma_Astrid_Checkpoint2.pbix`
+
+### 🗺️ Modelo de datos
+
+| Relación (1 → N) | Nota |
+|---|---|
+| `Dim_Clientes` → `Fact_Ventas` | Por `id_cliente` |
+| `Dim_Productos` → `Fact_Ventas` | Por `id_producto` |
+| `Dim_Categorias` → `Dim_Productos` | La categoría describe al producto, no a la venta |
+| `Dim_Fechas` → `Fact_Ventas` | Calendario creado con `CALENDAR` y marcado como tabla de fechas |
+| `Dim_Territorios` → `Dim_Clientes` | Dimensión geográfica del cliente |
+
+Todas las relaciones son activas y con dirección de filtro única.
+
+### 📐 Medidas DAX (tabla `_Medidas`)
+
+| Medida | Función clave | Qué responde |
+|---|---|---|
+| Total Ventas | `SUM` | Facturación en el contexto actual |
+| Ventas Online | `CALCULATE` | Facturación del canal Online |
+| Ventas YTD | `TOTALYTD` | Acumulado del año a la fecha |
+| Ventas LY | `SAMEPERIODLASTYEAR` | Mismo período del año anterior |
+| % Crecimiento Anual | `VAR` + `DIVIDE` | Variación contra el año anterior, sin errores por división por cero |
+
+### ✅ Validación (matriz por mes y año)
+- **Ventas YTD** acumula mes a mes y se reinicia en enero 2026: YTD febrero 2025 = 161,867.03 = enero (82,776.70) + febrero (79,090.33).
+- **Ventas LY** muestra BLANK en 2025 (no hay datos de 2024) y los valores de 2025 en 2026.
+- **Crecimiento acumulado enero–septiembre 2026:** +8.06% frente al mismo período de 2025.
+
+### 🧠 Decisiones y aprendizajes
+- **Se eliminó la relación `Dim_Categorias` → `Fact_Ventas`:** creaba dos caminos hacia categorías y Power BI desactivaba la relación con productos. La categoría se obtiene a través de `Dim_Productos`.
+- **Columnas calculadas en el calendario y medidas para los valores:** las columnas sirven para agrupar y filtrar; las medidas, para calcular según el contexto de filtro.
+- **Mes Nombre ordenado por Mes Número:** evita que los meses aparezcan en orden alfabético.
+- **Subtotales de columna desactivados en la matriz:** sumar dos años distorsionaba el % de crecimiento (comparaba dos años contra uno).
+- **Limitación:** `total_venta` conserva 9 nulos del ETL, así que Total Ventas puede estar levemente subestimado.
+
+### 🛠️ Herramientas
+Power BI Desktop · Modelado en estrella · DAX (`CALCULATE`, `TOTALYTD`, `SAMEPERIODLASTYEAR`, `VAR`, `DIVIDE`)
