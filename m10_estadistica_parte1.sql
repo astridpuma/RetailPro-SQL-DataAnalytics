@@ -60,15 +60,15 @@ GROUP BY sucursal;
 -- En este ejercicio asumí que son una muestra de la operación anual
 
 
--- CONSULTA 3
--- MEDIANA VS MEDIA
+-- CONSULTA 3 - NO SOLICITADO EN ESTA PARTE
+-- PERCENTILES
 SELECT DISTINCT
   sucursal,
   PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY venta)
       OVER (PARTITION BY sucursal)					AS mediana
 FROM ventas_semana;
 
--- CONSULTA 4a
+-- CONSULTA 4a - NO SOLICITADO EN ESTA PARTE
 -- CUARTILES, IQR Y LÍMITES PARA DETECTAR OUTLIERS (por sucursal)
 WITH cuartiles AS (
   SELECT DISTINCT
@@ -88,7 +88,7 @@ SELECT
   q3 + 1.5 * (q3 - q1) AS limite_superior
 FROM cuartiles;
 
--- CONSULTA 4b
+-- CONSULTA 4b - NO SOLICITADO EN ESTA PARTE
 -- VENTAS QUE SON OUTLIERS SEGÚN EL MÉTODO IQR
 WITH cuartiles AS (
   SELECT DISTINCT
