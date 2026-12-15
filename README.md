@@ -19,7 +19,7 @@ El desarrollo se organiza en dos etapas conectadas:
 
 | Herramienta | Uso |
 |---|---|
-| SQL Server Express / SSMS | Creación de la base de datos y consultas T-SQL |
+| SQL Server Express / SSMS | Creación de la base de datos, consultas T-SQL y estadística descriptiva |
 | Power BI Desktop | Transformación, modelado y visualización |
 | Power Query / Lenguaje M | Limpieza y transformación de datos |
 | DAX | Cálculo de medidas e indicadores |
@@ -37,6 +37,7 @@ El desarrollo se organiza en dos etapas conectadas:
 | PE6 | `Pipeline_ETL_Puma_Astrid.pbix`, `Pipeline_ETL_Puma_Astrid.pdf`, `RetailPro_ETL_Dataset_.xlsx` | Limpieza y transformación de datos con Power Query. |
 | PE7 | `PE7_Dashboard-RetailPro.png` | Boceto del dashboard ejecutivo. |
 | PE8 | `Puma_Astrid_Checkpoint2.pbix`, `Puma_Astrid_Checkpoint2.pdf` | Modelo dimensional y medidas DAX. |
+| PE10 | `m10_estadistica_parte1.sql`, `m10_RetailPro_parte2.pbix`, `PE10_Validacion_Estadistica_Puma_Astrid.pdf` | Validación estadística de los KPIs: media, mediana, dispersión y valores atípicos. |
 
 ---
 
@@ -231,7 +232,7 @@ Permite preparar datos de mayor volumen para el análisis en Power BI, estandari
 
 - Se prioriza preservar los registros y no inventar valores cuando no existe evidencia suficiente para completarlos.
 - La combinación Left Outer conserva las filas de la tabla principal aunque no exista coincidencia en la tabla relacionada.
-- Se conservan 9 valores nulos en `total_venta`; por ello, los indicadores de facturación pueden estar ligeramente subestimados.
+- Se conservan 9 valores nulos en `total_venta`; por ello, los indicadores de facturación pueden estar ligeramente subestimados. *Actualización: en la PE10 estos valores se recalcularon a partir de cantidad, precio y descuento.*
 - Los resultados de esta etapa corresponden al dataset ampliado y no deben mezclarse con los resultados de marzo de 2024 de las consultas SQL iniciales.
 
 **Documentación complementaria**
@@ -318,12 +319,89 @@ Las relaciones se configuran como 1:N, activas y con dirección de filtro única
 
 - Se evita una relación directa entre categorías y ventas porque generaba caminos de filtrado alternativos; la categoría se obtiene a través de productos.
 - La interpretación de las medidas temporales depende de la cobertura de la tabla de fechas y de la disponibilidad de períodos comparables.
-- Se conservan 9 valores nulos en `total_venta` del proceso ETL, lo que puede afectar los indicadores de facturación.
+- Se conservan 9 valores nulos en `total_venta` del proceso ETL, lo que puede afectar los indicadores de facturación. *Actualización: corregido en la PE10 (Total Ventas aumentó en 3,022.80).*
 
 **Documentación complementaria**
 
 - `Puma_Astrid_Checkpoint2.pbix`: modelo dimensional y medidas en Power BI.
 - `Puma_Astrid_Checkpoint2.pdf`: documentación del checkpoint y sus decisiones técnicas.
+
+### PE10 | Validación estadística de los KPIs
+
+**Qué se desarrolla**
+
+Se aplican medidas de tendencia central, dispersión y detección de valores atípicos para comprobar si los indicadores del dashboard son representativos. La entrega tiene dos partes: un caso guiado en SQL Server y la validación sobre los datos reales de RetailPro en Power BI con DAX.
+
+**Para qué sirve**
+
+Un dashboard sin validación estadística puede mostrar promedios que no representan a nadie. Esta etapa verifica si el KPI de ticket promedio describe la venta típica, identifica las ventas atípicas y define si son errores de datos o ventas legítimas del negocio.
+
+**Parte 1 — Caso guiado: consistencia de ventas por sucursal (SQL Server)**
+
+Se crea la tabla `ventas_semana` (sucursal, venta) con cinco días de ventas de dos sucursales y se calculan media, rango y desviación estándar muestral.
+
+| Sucursal | Media | Rango | Desviación estándar muestral |
+|---|---:|---:|---:|
+| Norte | 500.00 | 20.00 | 7.91 |
+| Sur | 500.00 | 1,150.00 | 518.41 |
+
+Ambas sucursales venden en promedio 500 dólares, pero Norte es mucho más estable. La media por sí sola no distingue ambos comportamientos; la dispersión sí.
+
+**Parte 2 — Validación de RetailPro (Power BI, DAX)**
+
+Se trabaja sobre `Fact_Ventas` del modelo de la PE8: 4,819 ventas entre enero de 2025 y septiembre de 2026, con una fila por venta (se verificó que el número de filas coincide con el número de `id_venta` distintos).
+
+*Media frente a mediana del ticket*
+
+| Período | Media | Mediana |
+|---|---:|---:|
+| 2025 | 442.62 | 190.00 |
+| 2026 | 438.58 | 180.00 |
+| Q3 2026 | 403.71 | 160.00 |
+| **Total** | **440.88** | **180.00** |
+
+*Valores atípicos con el método IQR*
+
+| Medida | Resultado |
+|---|---:|
+| Q1 | 85.00 |
+| Q3 | 540.00 |
+| IQR | 455.00 |
+| Límite inferior | -597.50 |
+| Límite superior | 1,222.50 |
+| Outliers inferiores | 0 |
+| Outliers superiores | 479 |
+
+**Resultados y hallazgos**
+
+- **El KPI de ticket promedio está inflado:** la media es aproximadamente 2.4 veces la mediana. La mitad de las ventas es de 180 dólares o menos, mientras que el promedio es de 440.88.
+- **Distribución asimétrica a la derecha:** pocas ventas de alto valor elevan el promedio. El portafolio incluye productos desde 15 hasta 1,900 dólares.
+- **479 ventas atípicas (9.9% del total), todas por encima del límite superior:** 476 son de Computación y 3 de Monitores.
+- **Son ventas legítimas, no errores:** todas coinciden con la fórmula `cantidad * precio_unitario * (1 - descuento)`. Representan el segmento de ventas de alto valor y no deben eliminarse del análisis.
+- **No hay outliers inferiores** porque el límite inferior es negativo y no existen ventas con monto negativo.
+
+**Ajuste al dashboard (boceto de la PE7)**
+
+El KPI de ticket promedio de Q3 muestra 403.71 dólares, cuando la venta típica del trimestre es de 160. Se incorpora la mediana como indicador de venta típica y se conserva la media para proyectar ingresos. Como casi todas las ventas atípicas son de Computación, se refuerza mantener destacada esa categoría en el gráfico de barras.
+
+**Criterios y precisiones técnicas**
+
+- **Calidad de datos previa:** los 9 valores vacíos de `total_venta` se recalcularon en Power Query con `cantidad * precio_unitario * (1 - descuento)`, fórmula verificada contra el resto de las ventas. Se derivaron (no se imputaron con un promedio) porque la información estaba completa en la misma fila. Total Ventas aumentó en 3,022.80.
+- Se utiliza `STDEV` (muestral, divide entre n − 1) y no `STDEVP`, porque los cinco días son una muestra de la operación anual.
+- Se utiliza `PERCENTILE.INC` en DAX, equivalente a `PERCENTILE_CONT` en SQL.
+- Para contar outliers, el límite se guarda en una variable (`VAR`) antes de `FILTER`. Si se usara la medida dentro de `FILTER`, DAX la recalcularía fila por fila y el límite sería incorrecto.
+- En SQL Server, `PERCENTILE_CONT` es una función de ventana y requiere `OVER()`.
+
+**Flujo de ejecución**
+
+1. Ejecutar `m10_estadistica_parte1.sql` en SSMS: crea `PE10_DB`, la tabla `ventas_semana` y calcula las medidas de la Parte 1.
+2. Abrir `m10_RetailPro_parte2.pbix` para revisar las medidas DAX de la Parte 2 en la tabla `_Medidas`.
+
+**Documentación complementaria**
+
+- `m10_estadistica_parte1.sql`: script de la Parte 1.
+- `m10_RetailPro_parte2.pbix`: modelo de Power BI con las medidas estadísticas.
+- `PE10_Validacion_Estadistica_Puma_Astrid.pdf`: entregable con tablas, capturas y conclusiones.
 
 ---
 
@@ -342,6 +420,7 @@ Las relaciones se configuran como 1:N, activas y con dirección de filtro única
 | 1 | `ventas_tech_db.sql` | Crea `Ventas_Tech_DB`, sus tablas y los datos iniciales. |
 | 2 | `m4_consultas_negocio.sql` | Ejecuta las consultas de análisis comercial. |
 | 3 | `m5_consultas_joins.sql` | Ejecuta las consultas de integración y validación. |
+| 4 | `m10_estadistica_parte1.sql` | Crea `PE10_DB` y calcula las medidas del caso guiado de la PE10. Es independiente de los anteriores. |
 
 **Advertencia:** `ventas_tech_db.sql` utiliza `DROP TABLE` para reconstruir las tablas. Ejecutarlo elimina las tablas existentes y sus datos. Usarlo únicamente en un entorno de práctica o después de respaldar la información.
 
@@ -350,13 +429,14 @@ Las relaciones se configuran como 1:N, activas y con dirección de filtro única
 1. Consultar `RetailPro_ETL_Dataset_.xlsx` para revisar el dataset ampliado.
 2. Abrir `Pipeline_ETL_Puma_Astrid.pbix` para inspeccionar el proceso ETL.
 3. Abrir `Puma_Astrid_Checkpoint2.pbix` para revisar el modelo dimensional y las medidas DAX.
-4. Utilizar los PDF asociados como documentación complementaria.
+4. Abrir `m10_RetailPro_parte2.pbix` para revisar la validación estadística de los KPIs.
+5. Utilizar los PDF asociados como documentación complementaria.
 
 ## 6. Hilo conductor del proyecto
 
 El desarrollo conecta las distintas etapas de un flujo de trabajo de Data Analytics:
 
-**Planteamiento del negocio → Modelo relacional → Consultas SQL → Integración de datos → ETL → Modelo dimensional → Medidas DAX → Análisis y visualización.**
+**Planteamiento del negocio → Modelo relacional → Consultas SQL → Integración de datos → ETL → Modelo dimensional → Medidas DAX → Validación estadística → Análisis y visualización.**
 
 Cada etapa prepara los datos o define los criterios necesarios para la siguiente. La trazabilidad entre fuentes, transformaciones y métricas permite interpretar los resultados considerando su período, cobertura y calidad.
 
