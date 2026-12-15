@@ -23,6 +23,7 @@ El desarrollo se organiza en dos etapas conectadas:
 | Power BI Desktop | Transformación, modelado y visualización |
 | Power Query / Lenguaje M | Limpieza y transformación de datos |
 | DAX | Cálculo de medidas e indicadores |
+| ChatGPT (versión gratuita) | Asistencia en revisión de código, hallazgos y documentación, con validación propia (PE9) |
 | GitHub | Versionado y documentación del proyecto |
 
 ## 3. Navegación del repositorio
@@ -37,6 +38,7 @@ El desarrollo se organiza en dos etapas conectadas:
 | PE6 | `Pipeline_ETL_Puma_Astrid.pbix`, `Pipeline_ETL_Puma_Astrid.pdf`, `RetailPro_ETL_Dataset_.xlsx` | Limpieza y transformación de datos con Power Query. |
 | PE7 | `PE7_Dashboard-RetailPro.png` | Boceto del dashboard ejecutivo. |
 | PE8 | `Puma_Astrid_Checkpoint2.pbix`, `Puma_Astrid_Checkpoint2.pdf` | Modelo dimensional y medidas DAX. |
+| PE9 | `Puma_Astrid_PE9.pdf` | Uso de IA en el flujo del proyecto: optimización SQL, hallazgos, documentación y reflexión. |
 | PE10 | `m10_estadistica_parte1.sql`, `m10_RetailPro_parte2.pbix`, `PE10_Validacion_Estadistica_Puma_Astrid.pdf` | Validación estadística de los KPIs: media, mediana, dispersión y valores atípicos. |
 
 ---
@@ -326,6 +328,48 @@ Las relaciones se configuran como 1:N, activas y con dirección de filtro única
 - `Puma_Astrid_Checkpoint2.pbix`: modelo dimensional y medidas en Power BI.
 - `Puma_Astrid_Checkpoint2.pdf`: documentación del checkpoint y sus decisiones técnicas.
 
+### PE9 | IA aplicada al flujo del proyecto
+
+**Qué se desarrolla**
+
+Se utiliza una herramienta de IA generativa (ChatGPT, versión gratuita) en cuatro tareas del proyecto y se evalúa críticamente cada respuesta: qué se acepta, qué se rechaza y por qué.
+
+**Para qué sirve**
+
+Permite incorporar la IA como apoyo al trabajo del analista sin delegarle el criterio. Cada sugerencia se contrasta con los datos, el contexto del proyecto y el volumen de información disponible.
+
+**Contexto de las tareas**
+
+| Tarea | Qué se pidió a la IA | Insumo |
+|---|---|---|
+| 1. Optimización SQL | Revisar la consulta base que une ventas, clientes, productos y categorías. | Consulta 1 de la PE5 |
+| 2. Generación de insights | Identificar y priorizar 3 hallazgos con criterios de accionabilidad, confiabilidad y facilidad de implementación. | Consultas 1 y 2 de la PE4 |
+| 3. README del repositorio | Reorganizar la documentación del repositorio para que sea clara y navegable. | README anterior |
+| 4. Reflexión | Evaluar en qué tareas la IA aportó más y dónde fue decisivo el criterio propio. | Tareas 1 a 3 |
+
+**Resultados y decisiones**
+
+- **Tarea 1:** de seis sugerencias se aceptaron cuatro: crear una vista reutilizable, mantener el `INNER JOIN` (verificado: la vista conserva las 10 ventas), quitar el `ORDER BY` de la vista y separar la validación de la visualización. Se incorporó `id_venta` para la trazabilidad. Se rechazó el `CAST` de `total_venta`, porque el tipo decimal ya era correcto.
+- **Tarea 2:** las cifras de los hallazgos se verificaron contra la PE4 y son correctas. Sin embargo, con 10 ventas de un solo mes no es posible identificar patrones de comportamiento; esa limitación debía encabezar el análisis y no aparecer como un matiz.
+- **Tarea 3:** se aplicaron tres cambios sobre la versión de la IA:
+
+| N.º | Versión de la IA | Versión final | Motivo |
+|---|---|---|---|
+| 1 | Pre-entregas con explicaciones generales y sin estructura homogénea. | Estructura por etapa: qué se desarrolla, para qué sirve, contexto, resultados, precisiones y ejecución. | Permite identificar rápidamente objetivo, insumos y resultados de cada etapa. |
+| 2 | Sección independiente de limitaciones al final. | Limitaciones integradas en cada pre-entrega. | Mantiene cada advertencia junto al proceso al que pertenece. |
+| 3 | Incluía datos académicos personales, como la comisión. | Se eliminaron los datos personales innecesarios. | Reduce la exposición de información personal. |
+
+**Criterios y precisiones técnicas**
+
+- **Toda cifra generada por IA se verifica contra la fuente.** Se detectaron dos afirmaciones sin respaldo: la IA expresó los montos en soles ("S/"), una moneda que no figuraba en el contexto, y citó un 77% de facturación de Computación que no se le había proporcionado.
+- **La profundidad del análisis debe ser proporcional a los datos.** La IA tiende a producir respuestas extensas; el prompt debe indicar la extensión y el formato esperados.
+- **Optimizar con propósito:** no toda mejora técnica se justifica para cualquier volumen. Con 10 ventas, las optimizaciones de rendimiento no son prioritarias.
+- La sugerencia de separar pedidos y detalle de pedidos se registra como mejora futura si el volumen de ventas crece.
+
+**Documentación complementaria**
+
+- `Puma_Astrid_PE9.pdf`: prompts utilizados, respuestas completas de la IA, evaluaciones técnicas y reflexión final.
+
 ### PE10 | Validación estadística de los KPIs
 
 **Qué se desarrolla**
@@ -430,13 +474,16 @@ El KPI de ticket promedio de Q3 muestra 403.71 dólares, cuando la venta típica
 2. Abrir `Pipeline_ETL_Puma_Astrid.pbix` para inspeccionar el proceso ETL.
 3. Abrir `Puma_Astrid_Checkpoint2.pbix` para revisar el modelo dimensional y las medidas DAX.
 4. Abrir `m10_RetailPro_parte2.pbix` para revisar la validación estadística de los KPIs.
-5. Utilizar los PDF asociados como documentación complementaria.
+5. Consultar `Puma_Astrid_PE9.pdf` para revisar el uso de IA en el proyecto.
+6. Utilizar los PDF asociados como documentación complementaria.
 
 ## 6. Hilo conductor del proyecto
 
 El desarrollo conecta las distintas etapas de un flujo de trabajo de Data Analytics:
 
 **Planteamiento del negocio → Modelo relacional → Consultas SQL → Integración de datos → ETL → Modelo dimensional → Medidas DAX → Validación estadística → Análisis y visualización.**
+
+La IA se utiliza de forma transversal como apoyo en la revisión de código, la generación de hallazgos y la documentación, siempre con validación del analista (PE9).
 
 Cada etapa prepara los datos o define los criterios necesarios para la siguiente. La trazabilidad entre fuentes, transformaciones y métricas permite interpretar los resultados considerando su período, cobertura y calidad.
 
